@@ -14,6 +14,7 @@ export const Palette = observer(function Palette() {
         {instructions.map((instruction) => {
           return (
             <div
+              key={instruction.type}
               style={{
                 width: `${CELL_SIZE}px`,
                 height: `${CELL_SIZE}px`,
@@ -27,7 +28,7 @@ export const Palette = observer(function Palette() {
                 (program.selectedPaletteInstruction = instruction.type)
               }
             >
-              {instruction.type}
+              {instruction.toString()}
             </div>
           );
         })}

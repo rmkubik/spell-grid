@@ -13,12 +13,14 @@ import { Instruction } from "./Instruction";
 import { GridLocation, GridLocationHash } from "src/grid/GridLocation";
 import { advanceIndexInDirection } from "src/grid/advanceIndexInDirection";
 import { instructions, InstructionType } from "./instructionData";
+import { isDefined } from "src/functional/isDefined";
 
 export class ProgramModel {
   public gridDimensions = {
     width: 10,
     height: 10,
   };
+  public reference: string[] = [];
   public mana: number = 0;
   public flux: number = 0;
   public cursorIndex: number = 0;
@@ -30,6 +32,10 @@ export class ProgramModel {
     makeAutoObservable(this);
   }
 
+  get cursorGridLocation() {
+    return GridLocation.fromGridIndex(this.cursorIndex, this.gridDimensions);
+  }
+
   step() {
     const location = GridLocation.fromGridIndex(
       this.cursorIndex,
@@ -37,14 +43,33 @@ export class ProgramModel {
     );
     const instruction = this.instructions.get(location.toHash());
 
-    instruction?.act(this);
+    const instructionResult = instruction?.act(this);
+    const shouldAdvanceCursor =
+      !instructionResult || instructionResult.shouldAdvanceCursor;
 
-    const newIndex = advanceIndexInDirection(
-      this.cursorIndex,
-      this.cursorDirection,
-      this.gridDimensions
-    );
-    this.cursorIndex = newIndex;
+    if (shouldAdvanceCursor) {
+      const newIndex = advanceIndexInDirection(
+        this.cursorIndex,
+        this.cursorDirection,
+        this.gridDimensions
+      );
+      this.cursorIndex = newIndex;
+    }
+  }
+
+  getNeighboringInstructions(location: GridLocation) {
+    return [
+      location.addDirection("up"),
+      location.addDirection("down"),
+      location.addDirection("left"),
+      location.addDirection("right"),
+    ]
+      .map((location) => this.instructions.get(location.toHash()))
+      .filter(isDefined);
+  }
+
+  getInstructionAtLocation(location: GridLocation) {
+    return this.instructions.get(location.toHash());
   }
 }
 

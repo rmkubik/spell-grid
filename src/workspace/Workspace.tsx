@@ -35,6 +35,7 @@ export const Workspace = observer(function Workspace() {
         dimensions={program.gridDimensions}
         renderCell={(index) => (
           <div
+            key={index}
             style={{
               width: `${CELL_SIZE}px`,
               height: `${CELL_SIZE}px`,
